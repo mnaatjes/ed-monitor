@@ -11,6 +11,11 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project.optional-dependencies]
+otel = [
+    "opentelemetry-api>=1.25",
+    "opentelemetry-sdk>=1.25",
+    "opentelemetry-exporter-otlp>=1.25",
+]
 dev = [
 # Boundary Linters & Architectural Compliance
 "import-linter>=2.1",
