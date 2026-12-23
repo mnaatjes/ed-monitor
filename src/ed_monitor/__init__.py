@@ -7,7 +7,9 @@ from ed_monitor.adapters.driving.monitor_bus import MonitorBus
 from ed_monitor.adapters.driving.rules_observer import DecisionObserverAdapter
 from ed_monitor.core.domain.exceptions import MonitorValidationError
 from ed_monitor.core.domain.record import MetricRecord
-from ed_monitor.core.ports.driven.sink_port import MetricSink
+from ed_monitor.core.ports.driven.sink_port import MetricSinkPort
+
+MetricSink = MetricSinkPort
 
 __all__ = [
     "ConsoleSink",
@@ -15,6 +17,7 @@ __all__ = [
     "JsonlSink",
     "MetricRecord",
     "MetricSink",
+    "MetricSinkPort",
     "MonitorBus",
     "MonitorValidationError",
     "RecordingSink",

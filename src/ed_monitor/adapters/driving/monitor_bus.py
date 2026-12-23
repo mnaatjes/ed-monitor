@@ -9,12 +9,12 @@ from typing import TYPE_CHECKING
 from ed_monitor.core.domain.record import MetricRecord
 
 if TYPE_CHECKING:
-    from ed_monitor.core.ports.driven.sink_port import MetricSink
+    from ed_monitor.core.ports.driven.sink_port import MetricSinkPort
 
 
 @dataclass
 class _Subscription:
-    sink: MetricSink
+    sink: MetricSinkPort
     kinds: frozenset[str] | None
     queued: bool
     queue: deque[MetricRecord] = field(default_factory=deque)
@@ -23,7 +23,7 @@ class _Subscription:
 
 
 class MonitorBus:
-    """Routes validated MetricRecord instances to subscribed MetricSinks."""
+    """Routes validated MetricRecord instances to subscribed MetricSinkPorts."""
 
     def __init__(self) -> None:
         self._subscriptions: list[_Subscription] = []
@@ -31,7 +31,7 @@ class MonitorBus:
 
     def subscribe(
         self,
-        sink: MetricSink,
+        sink: MetricSinkPort,
         *,
         kinds: set[str] | frozenset[str] | None = None,
         queued: bool = False,
@@ -96,7 +96,7 @@ class MonitorBus:
             except Exception:
                 self.sink_errors += 1
 
-    def _safe_write(self, sink: MetricSink, record: MetricRecord) -> bool:
+    def _safe_write(self, sink: MetricSinkPort, record: MetricRecord) -> bool:
         try:
             sink.write(record)
             return True
