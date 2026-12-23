@@ -43,7 +43,27 @@ The `ed-*` fleet needs a lightweight, stdlib-only observability harness to track
 
 `ed-monitor` also provides a thin `DecisionObserver` adapter converting `ed-rules` `Decision` objects into `MetricRecord(kind="decision", ...)`.
 
+### Producer Boundary Normalization
+
+The **producer boundary** is the adapter/builder layer **before** `MonitorBus.emit(...)` is called—specifically:
+
+* **`ed-probes`** (`timing_record`, `gauge_record`, `counter_record` builders) for instrumentation.
+* **`ed-monitor`'s `DecisionObserver` adapter** for `ed-rules` `Decision` objects.
+
+Normalization follows a fixed 4-step procedure:
+1. Capture `timestamp_ns` (`time.time_ns()` / `time.monotonic_ns()`).
+2. Extract scalar `value` (`float | int | bool`)—never copy raw JSON or nested DTOs.
+3. Attach `source`, `kind`, `name`, and optional `detail`.
+4. Construct `MetricRecord(...)`, which validates all `INV-MON-*` invariants in `__post_init__` before calling `MonitorBus.emit(record)`.
+
+### Dependency & Enforcement Invariants
+
+* **`INV-MON-DEP-01` (Stdlib-Only Core):** `ed-monitor` core (`core/` and `adapters/driven/console_sink.py`, `jsonl_sink.py`, `recording_sink.py`) imports **only** Python standard library modules.
+* **`INV-MON-DEP-02` (Gated Extras):** Third-party SDKs (`opentelemetry-*`) are strictly gated behind the optional `[otel]` extra in `pyproject.toml` and isolated in `adapters/driven/otlp_sink.py`.
+* **Enforcement:** `pyproject.toml` (`dependencies = []`), `import-linter` / `tests/architecture/test_boundaries.py` AST import checks, and `MetricRecord.__post_init__` runtime validation.
+
 ## 5. Validation & Touchpoints
 
 * **Upstream Producers:** `ed-probes` and `ed-rules` (via `DecisionObserver` adapter) both target `emit(MetricRecord)`.
+* **Diataxis Documentation (During Implementation):** `docs/tutorials/` (quickstart), `docs/how-to/` (configuring sinks & `[otel]`), `docs/reference/` (`MetricRecord`, `MonitorBus`, `MetricSink` contracts & invariants), and `docs/explanation/` (scalar-only boundary).
 * **Verification:** `ruff check .`, `mypy src/`, and `pytest` (including `tests/architecture/test_boundaries.py`).
